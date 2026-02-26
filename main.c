@@ -11,7 +11,12 @@ int main(int argc,char* argv[]){
 
     unsigned char* ciphertext = aes_cbc_encrypt(plaintext, strlen(plaintext), initializationVector, key, 16);
 
-    unsigned char* decryptedPlaintext = aes_cbc_decrypt(ciphertext, strlen(plaintext), initializationVector, key, 16);
+    AES_KEY aesKey;
+    AES_set_decrypt_key(key,128,&aesKey);
+    unsigned char* decryptedPlaintext = calloc(16,sizeof(unsigned char));
+    AES_decrypt(ciphertext, decryptedPlaintext, &aesKey);
+
+    //unsigned char* decryptedPlaintext = aes_cbc_decrypt(ciphertext, strlen(plaintext), initializationVector, key, 16);
 
     for(int i=0;i<strlen(plaintext);i++){
         printf("%c",decryptedPlaintext[i]);

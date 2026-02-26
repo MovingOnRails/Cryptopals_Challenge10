@@ -10,9 +10,6 @@
 *   cn = AESe(xor(pn,cn-1). key)
 */
 unsigned char* aes_cbc_encrypt(unsigned char* plaintext, int plaintextLength, unsigned char* initializationVector,unsigned char* key, int keylength){
-
-    unsigned char testplaintext[15] = "this is a test!";
-    plaintext = testplaintext;
     int paddingLength = keylength - (strlen(plaintext) % keylength);
     int paddedPlaintextLength = strlen(plaintext)+paddingLength;
 
@@ -30,12 +27,9 @@ unsigned char* aes_cbc_encrypt(unsigned char* plaintext, int plaintextLength, un
     AES_set_encrypt_key(key, 128, &aesKey);
 
     // currentPlaintext = paddedPlaintext[0:keysize]
-    for(int i=0;i<keylength;i++){
-        currentPlaintext[i] = paddedPlaintext[i];
-    }
+    memcpy(currentPlaintext,paddedPlaintext,keylength);
 
-    int test = strlen(paddedPlaintext);
-    for(int i=0;i<strlen(paddedPlaintext);i+=keylength){
+    for(int i=0;i<paddedPlaintextLength;i+=keylength){
         
         // temp = xor(pn, cn-1)
         for(int j=0;j<keylength;j++){
@@ -46,16 +40,10 @@ unsigned char* aes_cbc_encrypt(unsigned char* plaintext, int plaintextLength, un
         AES_encrypt(xorString, ciphertext, &aesKey);
 
         // pn = pn+1
-        for(int j=0;j<keylength;j++){
-            currentPlaintext[j] = paddedPlaintext[i+keylength+j];
-        }
-        
+        memcpy(currentPlaintext,paddedPlaintext,keylength);
         // cn-1 = cn
         previousCiphertext = ciphertext;
-
-        for(int j=0;j<keylength;j++){
-            result[i+j] = ciphertext[j];
-        }
+        memcpy(result+i, ciphertext, keylength);
     }
     free(paddedPlaintext);
     free(currentPlaintext);
