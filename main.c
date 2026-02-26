@@ -5,75 +5,56 @@
 #include "./aes_cbc.c"
 
 int main(int argc,char* argv[]){
-    char plaintext[17] = "this is a test!!\0";
-    unsigned char* initializationVector = calloc(16, sizeof(unsigned char));
-    char key[17] = "YELLOW SUBMARINE\0";
+    char plaintext1[17] = "this is a test!!\0";
+    unsigned char* initializationVector1 = calloc(16, sizeof(unsigned char));
+    char key1[17] = "YELLOW SUBMARINE\0";
+    int blockLength1 = 16;
 
-    unsigned char* ciphertext = aes_cbc_encrypt(plaintext, strlen(plaintext), initializationVector, key, 16);
+    unsigned char* ciphertext1 = aes_cbc_encrypt(plaintext1, strlen(plaintext1), initializationVector1, key1, blockLength1);
 
-    AES_KEY aesKey;
+    /*AES_KEY aesKey;
     AES_set_decrypt_key(key,128,&aesKey);
     unsigned char* decryptedPlaintext = calloc(16,sizeof(unsigned char));
-    AES_decrypt(ciphertext, decryptedPlaintext, &aesKey);
+    AES_decrypt(ciphertext, decryptedPlaintext, &aesKey);*/
 
-    //unsigned char* decryptedPlaintext = aes_cbc_decrypt(ciphertext, strlen(plaintext), initializationVector, key, 16);
-
-    for(int i=0;i<strlen(plaintext);i++){
-        printf("%c",decryptedPlaintext[i]);
+    unsigned char* decryptedPlaintext1 = aes_cbc_decrypt(ciphertext1, strlen(plaintext1), initializationVector1, key1, blockLength1);
+    printf("--------test1--------\n");
+    for(int i=0;i<strlen(plaintext1);i++){
+        printf("%c",decryptedPlaintext1[i]);
     }
     printf("\n");
-    return 0;
+// ----------------------------------------------------------------------------------------------------------
+    char plaintext2[33] = "this is a test!!this is a test!!\0";
+    unsigned char* initializationVector2 = calloc(32, sizeof(unsigned char));
+    char key2[33] = "YELLOW SUBMARINEYELLOW SUBMARINE\0";
+    int blockLength2 = 32;
+
+    unsigned char* ciphertext2 = aes_cbc_encrypt(plaintext2, strlen(plaintext2), initializationVector2, key2, blockLength2);
+    unsigned char* decryptedPlaintext2 = aes_cbc_decrypt(ciphertext2, strlen(plaintext2), initializationVector2, key2, blockLength2);
+    printf("--------test2--------\n");
+    for(int i=0;i<strlen(plaintext2);i++){
+        printf("%c",decryptedPlaintext2[i]);
+    }
+    printf("\n");   
+ // ----------------------------------------------------------------------------------------------------------
+    char plaintext3[10] = "this is a\0";
+    unsigned char* initializationVector3 = calloc(16, sizeof(unsigned char));
+    char key3[16] = "YELLOW SUBMARINE\0";
+    int blockLength3 = 16;
+    int plaintextLength3 = strlen(plaintext3);
+
+    unsigned char* ciphertext3 = aes_cbc_encrypt(plaintext3, plaintextLength3, initializationVector3, key3, blockLength3);
+
+
+    /*AES_KEY aesKey3;
+    AES_set_decrypt_key(key3,128,&aesKey3);
+    unsigned char* decryptedPlaintext3 = calloc(16,sizeof(unsigned char));
+    AES_decrypt(ciphertext3, decryptedPlaintext3, &aesKey3);*/
+    unsigned char* decryptedPlaintext3 = aes_cbc_decrypt(ciphertext3, strlen(plaintext3), initializationVector3, key3, blockLength3);
+
+    printf("--------test3--------\n");
+    for(int i=0;i<strlen(plaintext3);i++){
+        printf("%c",decryptedPlaintext3[i]);
+    }
+    printf("\n");       
 }
-
-
-/*unsigned char plaintext[16] = "YELLOW SUBMARINE";
-
-unsigned char key[16] = "AAAAAAAAAAAAAAAA";
-
-int main(int argc, char* argv[]){
-
-        unsigned char* ciphertext = calloc(16, sizeof(unsigned int));
-
-        //----------------------------USING EVP----------------------------
-
-        EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();
-        int len = 0, ciphertext_len = 0;
-        if( 1 != EVP_EncryptInit_ex(ctx, EVP_aes_128_ecb(),NULL, key, NULL))return 1;
-        EVP_CIPHER_CTX_set_padding(ctx, 0);
-        if( 1 != EVP_EncryptUpdate(ctx,ciphertext,&len,plaintext,16))return 1;
-        ciphertext_len = len;
-        if(1 != EVP_EncryptFinal_ex(ctx,ciphertext+len,&len))return 1;
-        ciphertext_len += len;
-        EVP_CIPHER_CTX_free(ctx);
-
-
-        unsigned char* decryptedPlaintext = calloc(16, sizeof(unsigned char));
-
-        ctx = EVP_CIPHER_CTX_new();
-        if(ctx == NULL)return 1;
-        len = 0;
-        int plaintext_len = 0;
-        if( 1 != EVP_DecryptInit_ex(ctx, EVP_aes_128_ecb(),NULL,key,NULL))return 1;
-        EVP_CIPHER_CTX_set_padding(ctx, 0);
-        if( 1 != EVP_DecryptUpdate(ctx,decryptedPlaintext,&len,ciphertext,16))return 1;
-        plaintext_len = len;
-        if( 1 != EVP_DecryptFinal_ex(ctx,decryptedPlaintext+len,&len))return 1;
-        plaintext_len+=len;
-        EVP_CIPHER_CTX_free(ctx);
-
-        //----------------------------USING EVP END----------------------------
-
-        AES_KEY aesKey;
-        AES_set_encrypt_key(key, 128, &aesKey);
-        AES_encrypt(plaintext, ciphertext,&aesKey);
-
-        unsigned char* decryptedCiphertext = calloc(16,sizeof(unsigned char));
-        AES_set_decrypt_key(key, 128, &aesKey);
-        AES_decrypt(ciphertext, decryptedCiphertext, &aesKey);
-
-        for(int i=0;i<16;i++){
-            printf("%c",decryptedCiphertext[i]);
-        }
-        printf("\n");
-        
-}*/

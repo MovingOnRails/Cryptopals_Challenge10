@@ -73,24 +73,19 @@ unsigned char* aes_cbc_decrypt(unsigned char* ciphertext,
     unsigned char* previousCiphertext= calloc(blockLength, sizeof(unsigned char));
 
     AES_KEY aesKey;
-    AES_set_encrypt_key(key, 128, &aesKey);
+    AES_set_decrypt_key(key, 128, &aesKey);
 
-    for(int i=0;i<blockLength;i++){
-        previousCiphertext[i] = initializationVector[i];
-    }
+    memcpy(previousCiphertext,initializationVector,blockLength);
 
     for(int i=0;i<ciphertextLength;i+=blockLength){
-        for(int j=0;j<blockLength;j++){
-            currentCiphertext[j] = ciphertext[i+j];
-        }
+
+        memcpy(currentCiphertext, ciphertext+i,blockLength);
 
         AES_decrypt(currentCiphertext, temp, &aesKey);
         for(int j=0;j<blockLength;j++){
             result[i+j] = previousCiphertext[j] ^ temp[j];
         }
-        for(int j=0;j<blockLength;j++){
-            previousCiphertext[j] = currentCiphertext[j];
-        }
+        memcpy(previousCiphertext,currentCiphertext,blockLength);
     }
     free(temp);
     free(currentCiphertext);
