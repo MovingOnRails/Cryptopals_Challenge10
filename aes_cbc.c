@@ -4,9 +4,9 @@
 #include <openssl/aes.h>
 #include "../Challenge9/padding.c"
 
-int getCiphertextLengthAES128(unsigned char plaintext){
-    int paddingLength = 16 - (strlen(plaintext) % 16);
-    int paddedPlaintextLength = strlen(plaintext)+paddingLength;
+int getCiphertextLengthAES128(int plaintextLength){
+    int paddingLength = 16 - (plaintextLength % 16);
+    int paddedPlaintextLength = plaintextLength+paddingLength;
     return paddedPlaintextLength;
 }
 
@@ -101,6 +101,28 @@ unsigned char* aes_cbc_decrypt(unsigned char* ciphertext,
     return result;
 }
 
+unsigned char* aes_ecb_encrypt(unsigned char* plaintext, int totalPlaintextLength,unsigned char* key, int keylength){
+    unsigned char* paddedPlaintext = applyPadding(plaintext, keylength);
+    int paddedPlaintextLength = getCiphertextLengthAES128(totalPlaintextLength);
+    unsigned char* result = calloc(paddedPlaintextLength, sizeof(unsigned char));
+
+    unsigned char* currentPlaintextBlock = calloc(keylength,sizeof(unsigned char));
+    unsigned char* currentCiphertextBlock = calloc(keylength,sizeof(unsigned char));
+
+    memcpy(currentPlaintextBlock,paddedPlaintext,keylength);
+
+    AES_KEY aesKey;
+    AES_set_encrypt_key(key, 128, &aesKey);
+
+    for(int i=0;i<paddedPlaintextLength;i+=keylength){
+        AES_encrypt(currentPlaintextBlock, currentCiphertextBlock, &aesKey);
+        memcpy(result+i,currentCiphertextBlock, keylength);
+        memcpy(currentPlaintextBlock, paddedPlaintext+i, keylength);
+    }
+
+    return result;
+}
+
 unsigned char* generate_random_aes_128_key(){
     unsigned char* result = malloc(16);
     getrandom(result,16,0);
@@ -116,10 +138,9 @@ unsigned char* generate_random_aes_128_key(){
 unsigned char* aes_128_encrypt_with_random_key(unsigned char plaintext[]){
     int numberOfBytesBeforePlaintext = (rand() % 5)+5;
     int numberOfBytesAfterPlaintext = (rand() % 5)+5;
-    int totalPlaintextLength = strlen(plaintext) + numberOfBytesBeforePlaintext + numberOfBytesAfterPlaintext;
+    int modifiedPlaintextLength = strlen(plaintext) + numberOfBytesBeforePlaintext + numberOfBytesAfterPlaintext;
 
-    unsigned char* modifiedPlaintext = calloc(totalPlaintextLength+1,sizeof(unsigned char));
-    unsigned char* bytesAfterPlaintext = malloc(numberOfBytesAfterPlaintext);
+    unsigned char* modifiedPlaintext = calloc(modifiedPlaintextLength+1,sizeof(unsigned char));
 
     getrandom(modifiedPlaintext,numberOfBytesBeforePlaintext,0);
     for(int i=0;i<strlen(plaintext);i++){
@@ -127,13 +148,25 @@ unsigned char* aes_128_encrypt_with_random_key(unsigned char plaintext[]){
     }
     getrandom(modifiedPlaintext+numberOfBytesBeforePlaintext+strlen(plaintext),numberOfBytesAfterPlaintext,0);
 
-// TODO Why is it not adding the bytes before and after the plaintext on modifiedPlaintext?
     unsigned char* initializationVector = generate_random_aes_128_key();
     unsigned char* key = generate_random_aes_128_key();
-    unsigned char* result = aes_cbc_encrypt(modifiedPlaintext,
+
+    int totalPlaintextLength = getCiphertextLengthAES128(modifiedPlaintextLength);
+
+    int ecbMode = rand() % 2;
+    unsigned char* result = NULL;
+    if(ecbMode == 1){
+        // TODO choose between CBC and ECB modes
+        result = aes_ecb_encrypt(modifiedPlaintext, 
+            totalPlaintextLength, key, 16);
+
+    } else {
+        result = aes_cbc_encrypt(modifiedPlaintext,
         totalPlaintextLength, initializationVector, key, 16);
-    for(int i=0;i<totalPlaintextLength;i++){    
+    }
+        /*for(int i=0;i<totalPlaintextLength;i++){    
         printf("%02x",result[i]);
     }
-    printf("\n");
+    printf("\n");*/
+    return result;
 }
