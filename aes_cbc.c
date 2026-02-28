@@ -101,26 +101,32 @@ unsigned char* aes_cbc_decrypt(unsigned char* ciphertext,
     return result;
 }
 
-unsigned char* aes_ecb_encrypt(unsigned char* plaintext, int totalPlaintextLength,unsigned char* key, int keylength){
-    unsigned char* paddedPlaintext = applyPadding(plaintext, keylength);
-    int paddedPlaintextLength = getCiphertextLengthAES128(totalPlaintextLength);
-    unsigned char* result = calloc(paddedPlaintextLength, sizeof(unsigned char));
+unsigned char* aes_ecb_encrypt(unsigned char* plaintext,
+                               int plaintextLength,
+                               unsigned char* key) {
 
-    unsigned char* currentPlaintextBlock = calloc(keylength,sizeof(unsigned char));
-    unsigned char* currentCiphertextBlock = calloc(keylength,sizeof(unsigned char));
+    int blockSize = 16;
+    int paddingLength = blockSize - (plaintextLength % blockSize);
+    int paddedLength = plaintextLength + paddingLength;
 
-    memcpy(currentPlaintextBlock,paddedPlaintext,keylength);
+    unsigned char* padded = calloc(paddedLength, 1);
+    memcpy(padded, plaintext, plaintextLength);
+
+    for(int i = 0; i < paddingLength; i++) {
+        padded[plaintextLength + i] = paddingLength;
+    }
+
+    unsigned char* ciphertext = calloc(paddedLength, 1);
 
     AES_KEY aesKey;
     AES_set_encrypt_key(key, 128, &aesKey);
 
-    for(int i=0;i<paddedPlaintextLength;i+=keylength){
-        AES_encrypt(currentPlaintextBlock, currentCiphertextBlock, &aesKey);
-        memcpy(result+i,currentCiphertextBlock, keylength);
-        memcpy(currentPlaintextBlock, paddedPlaintext+i, keylength);
+    for(int i = 0; i < paddedLength; i += blockSize) {
+        AES_encrypt(padded + i, ciphertext + i, &aesKey);
     }
 
-    return result;
+    free(padded);
+    return ciphertext;
 }
 
 unsigned char* generate_random_aes_128_key(){
@@ -156,15 +162,17 @@ unsigned char* aes_128_encrypt_with_random_key(unsigned char plaintext[]){
     int ecbMode = rand() % 2;
     unsigned char* result = NULL;
     if(ecbMode == 1){
-        // TODO choose between CBC and ECB modes
+        printf("----------------original: ECB---------------------");
         result = aes_ecb_encrypt(modifiedPlaintext, 
-            totalPlaintextLength, key, 16);
-
+           totalPlaintextLength, key);
+            printf("\n");
     } else {
+        printf("----------------original: CBC---------------------");
         result = aes_cbc_encrypt(modifiedPlaintext,
         totalPlaintextLength, initializationVector, key, 16);
+        printf("\n");
     }
-        /*for(int i=0;i<totalPlaintextLength;i++){    
+    /*for(int i=0;i<totalPlaintextLength;i++){    
         printf("%02x",result[i]);
     }
     printf("\n");*/

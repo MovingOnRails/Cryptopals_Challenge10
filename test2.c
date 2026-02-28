@@ -3,13 +3,13 @@
 
 int main(int argc,char* argv[]){
     unsigned char key3[17] = "YELLOW SUBMARINE\0";
-    unsigned char plaintext[145] = "YELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINE\0";
+    unsigned char plaintext[161] = "YELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINEYELLOW SUBMARINE\0";
 
     int len = 0;
     int plaintext_len = 0;
-    int ciphertext_len = getCiphertextLengthAES128(145);
+    int ciphertext_len = getCiphertextLengthAES128(160);
 
-    unsigned char* ciphertext = aes_ecb_encrypt(plaintext,145,key3,16);
+    unsigned char* ciphertext = aes_ecb_encrypt(plaintext,160,key3);
 
 
 
