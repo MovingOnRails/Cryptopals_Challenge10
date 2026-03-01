@@ -1,5 +1,7 @@
 #include <string.h>
 #include <sys/random.h>
+#include <time.h>
+#include <stdbool.h>
 
 #include <openssl/aes.h>
 #include "../Challenge9/padding.c"
@@ -172,9 +174,37 @@ unsigned char* aes_128_encrypt_with_random_key(unsigned char plaintext[]){
         totalPlaintextLength, initializationVector, key, 16);
         printf("\n");
     }
-    /*for(int i=0;i<totalPlaintextLength;i++){    
+    for(int i=0;i<totalPlaintextLength;i++){    
         printf("%02x",result[i]);
     }
-    printf("\n");*/
+    printf("\n");
     return result;
+}
+
+void detectECBvsCBC(unsigned char* encrypted, int ciphertextLength){
+    int blockLength = 16;
+    int detected = false;
+    
+    int numBlocks = ciphertextLength / blockLength;
+    
+    for (int i = 0; i < numBlocks; i++) {
+        for (int j = i + 1; j < numBlocks; j++) {
+        
+            if (memcmp(encrypted + i * blockLength,
+                       encrypted + j * blockLength,
+                       blockLength) == 0) {
+                    
+                detected = true;
+                printf("detected: ECB\n");
+                break;
+            }
+        }
+    
+        if (detected)
+            break;
+    }
+    
+    if (!detected) {
+        printf("detected: CBC\n");
+    }
 }
