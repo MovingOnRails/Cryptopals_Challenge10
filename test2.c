@@ -1,5 +1,5 @@
 #include <openssl/evp.h>
-#include "./aes_cbc.c"
+#include "./aes.c"
 
 int main(int argc,char* argv[]){
     unsigned char key3[17] = "YELLOW SUBMARINE\0";

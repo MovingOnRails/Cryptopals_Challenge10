@@ -2,7 +2,7 @@
 #include <stdio.h> 
 #include <string.h> 
 #include <openssl/aes.h>
-#include "./aes_cbc.c"
+#include "./aes.c"
 
 int main(int argc,char* argv[]){
     char plaintext1[17] = "this is a test!!\0";
