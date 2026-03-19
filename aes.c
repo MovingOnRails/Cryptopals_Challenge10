@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 #include <openssl/aes.h>
+#include <openssl/evp.h>
 #include "../Challenge9/padding.c"
 
 int getCiphertextLengthAES128(int plaintextLength){
@@ -103,6 +104,69 @@ unsigned char* aes_cbc_decrypt(unsigned char* ciphertext,
     return result;
 }
 
+unsigned char* aes_cbc_encrypt_evp( unsigned char* plaintext, 
+                                    int plaintextLength, 
+                                    unsigned char* initializationVector,
+                                    unsigned char* key)
+{
+
+    EVP_CIPHER_CTX* ctx;
+    ctx = EVP_CIPHER_CTX_new();
+    if(EVP_EncryptInit_ex(ctx,EVP_aes_128_cbc(),NULL,key,initializationVector) != 1)return -1;
+    int ciphertextLength = getCiphertextLengthAES128(plaintextLength);
+    unsigned char* result = calloc(ciphertextLength,1);
+    int outlength = 0;
+    if(EVP_EncryptUpdate(ctx,result,&outlength,plaintext,plaintextLength) != 1)return -1;
+    if(EVP_EncryptFinal_ex(ctx,result+outlength,&outlength) != 1)return -1;
+    EVP_CIPHER_CTX_free(ctx);
+
+    return result;
+
+}
+
+unsigned char* aes_cbc_decrypt_evp(unsigned char* encrypted, 
+                                   int encrypted_len, 
+                                   unsigned char* initializationVector, 
+                                   unsigned char* key){
+    EVP_CIPHER_CTX* ctx;
+    ctx = EVP_CIPHER_CTX_new();
+    if(EVP_DecryptInit_ex(ctx,EVP_aes_128_cbc(),NULL,key,initializationVector) != 1)return -1;
+    unsigned char* result = calloc(encrypted_len+1,1);
+    int outlength = 0;
+    if(EVP_DecryptUpdate(ctx,result,&outlength,encrypted,encrypted_len) != 1)return -1;
+    if(EVP_DecryptFinal_ex(ctx,result+outlength,&outlength) != 1)return -1;
+    EVP_CIPHER_CTX_free(ctx);
+
+    return result;
+
+}
+
+unsigned char* aes_cbc_decrypt_evp_nopadding(unsigned char* encrypted, 
+                                   int encrypted_len, 
+                                   unsigned char* initializationVector, 
+                                   unsigned char* key){
+    EVP_CIPHER_CTX* ctx;
+    ctx = EVP_CIPHER_CTX_new();
+    if(EVP_DecryptInit_ex(ctx,EVP_aes_128_cbc(),NULL,key,initializationVector) != 1)return -1;
+    EVP_CIPHER_CTX_set_padding(ctx,0);
+
+    unsigned char* result = calloc(encrypted_len+1,1);
+    int outlength = 0;
+    if(EVP_DecryptUpdate(ctx,result,&outlength,encrypted,encrypted_len) != 1){
+        EVP_CIPHER_CTX_free(ctx);
+        return -1;
+    }
+    
+    if(EVP_DecryptFinal_ex(ctx,result+outlength,&outlength) != 1){
+        EVP_CIPHER_CTX_free(ctx);
+        return -1;
+    }
+    EVP_CIPHER_CTX_free(ctx);
+
+    return result;
+
+}
+
 unsigned char* aes_ecb_encrypt(unsigned char* plaintext,
                                int plaintextLength,
                                unsigned char* key) {
@@ -129,6 +193,20 @@ unsigned char* aes_ecb_encrypt(unsigned char* plaintext,
 
     free(padded);
     return ciphertext;
+}
+
+unsigned char* aes_ecb_decrypt(unsigned char* encrypted, int encrypted_len, unsigned char* key){
+    EVP_CIPHER_CTX* ctx;
+    ctx = EVP_CIPHER_CTX_new();
+    if(EVP_DecryptInit_ex(ctx,EVP_aes_128_ecb(),NULL,key,NULL) != 1)return -1;
+    unsigned char* result = calloc(encrypted_len+1,1);
+    int outlength = 0;
+    if(EVP_DecryptUpdate(ctx,result,&outlength,encrypted,encrypted_len) != 1)return -1;
+    if(EVP_DecryptFinal_ex(ctx,result+outlength,&outlength) != 1)return -1;
+    EVP_CIPHER_CTX_free(ctx);
+
+    return result;
+
 }
 
 unsigned char* generate_random_aes_128_key(){
