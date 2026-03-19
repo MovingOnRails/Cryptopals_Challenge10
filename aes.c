@@ -5,7 +5,9 @@
 
 #include <openssl/aes.h>
 #include <openssl/evp.h>
+
 #include "../Challenge9/padding.c"
+#include "../../set1/Challenge2/xorHelper.c"
 
 int getCiphertextLengthAES128(int plaintextLength){
     int paddingLength = 16 - (plaintextLength % 16);
@@ -285,4 +287,39 @@ void detectECBvsCBC(unsigned char* encrypted, int ciphertextLength){
     if (!detected) {
         printf("detected: CBC\n");
     }
+}
+
+unsigned char* aes_ctr_transform(unsigned char* plaintext, int plaintextLength, unsigned char* key, unsigned long long nonce){
+    int BLOCKSIZE = 16;
+    unsigned long long counter = 0;
+    int paddingLength = BLOCKSIZE - (plaintextLength % BLOCKSIZE);
+    int paddedLength = plaintextLength + paddingLength;
+
+    unsigned char* padded = calloc(paddedLength, 1);
+    memcpy(padded, plaintext, plaintextLength);
+
+    for(int i = 0; i < paddingLength; i++) {
+        padded[plaintextLength + i] = paddingLength;
+    }
+
+    unsigned char* result = calloc(paddedLength, 1);
+
+    AES_KEY aesKey;
+    AES_set_encrypt_key(key, 128, &aesKey);
+
+    for(int i = 0; i < paddedLength; i += BLOCKSIZE) {
+        unsigned char* keystream = calloc(BLOCKSIZE,1);
+        memcpy(keystream,&nonce,8);
+        memcpy(keystream+8,&counter,8);
+        unsigned char* transformedKeystream = calloc(BLOCKSIZE,1);
+        AES_encrypt(keystream,transformedKeystream,&aesKey);
+        unsigned char* transformed = xorRawStrings(padded+i,transformedKeystream,BLOCKSIZE);
+        memcpy(result+i,transformed,BLOCKSIZE);
+        counter++;
+        free(keystream);
+        free(transformedKeystream);
+    }
+
+    free(padded);
+    return result;
 }
