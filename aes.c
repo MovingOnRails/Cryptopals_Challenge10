@@ -289,17 +289,17 @@ void detectECBvsCBC(unsigned char* encrypted, int ciphertextLength){
     }
 }
 
-unsigned char* aes_ctr_transform(unsigned char* plaintext, int plaintextLength, unsigned char* key, unsigned long long nonce){
+unsigned char* aes_ctr_transform(unsigned char* text, int textLength, unsigned char* key, unsigned long long nonce){
     int BLOCKSIZE = 16;
     unsigned long long counter = 0;
-    int paddingLength = BLOCKSIZE - (plaintextLength % BLOCKSIZE);
-    int paddedLength = plaintextLength + paddingLength;
+    int paddingLength = BLOCKSIZE - (textLength % BLOCKSIZE);
+    int paddedLength = textLength + paddingLength;
 
     unsigned char* padded = calloc(paddedLength, 1);
-    memcpy(padded, plaintext, plaintextLength);
+    memcpy(padded, text, textLength);
 
     for(int i = 0; i < paddingLength; i++) {
-        padded[plaintextLength + i] = paddingLength;
+        padded[textLength + i] = paddingLength;
     }
 
     unsigned char* result = calloc(paddedLength, 1);
